@@ -68,6 +68,8 @@ export default function ChatDashboard({ models, imageModels }: { models: ChatMod
   const uploadBusy = useRef(false);
   const uploadGeneration = useRef(0);
   const [generating, setGenerating] = useState(false);
+  const [enhancing, setEnhancing] = useState(false);
+  const [originalPrompt, setOriginalPrompt] = useState<string | null>(null);
   const [search, setSearch] = useState<"auto" | "on" | "off">("auto");
   const [listening, setListening] = useState(false);
   const [notice, setNotice] = useState("");
@@ -289,6 +291,7 @@ export default function ChatDashboard({ models, imageModels }: { models: ChatMod
     pendingRequest.current?.abort();
     pendingRequest.current = null;
     setGenerating(false);
+    setEnhancing(false);
   }
 
   function newChat() {
@@ -311,6 +314,7 @@ export default function ChatDashboard({ models, imageModels }: { models: ChatMod
     setEffort(defaultModel.efforts.includes("medium") ? "medium" : defaultModel.efforts[0]);
     setMessages([]);
     setDraft("");
+    setOriginalPrompt(null);
     setFiles([]);
     setNotice("");
     input.current?.focus();
@@ -330,9 +334,28 @@ export default function ChatDashboard({ models, imageModels }: { models: ChatMod
     setHistoryOpen(false);
   }
 
+  async function enhancePrompt() {
+    if (!draft.trim() || !imageMode || !historyReady || generating || enhancing || uploading || listening || pendingRequest.current) return;
+    const original = draft;
+    const controller = new AbortController();
+    pendingRequest.current = controller;
+    setEnhancing(true);
+    try {
+      const response = await fetch("/api/images/enhance", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: original, model }), signal: controller.signal });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Couldn't enhance the prompt. Please try again.");
+      if (typeof result.prompt !== "string" || !result.prompt.trim() || result.prompt.length > 4000) throw new Error("The enhancer returned an invalid prompt. Please try again.");
+      if (!controller.signal.aborted) { setOriginalPrompt(original); setDraft(result.prompt); }
+    } catch (error) {
+      if (!controller.signal.aborted) setNotice(error instanceof Error ? error.message : "Couldn't enhance the prompt. Please try again.");
+    } finally {
+      if (pendingRequest.current === controller) { pendingRequest.current = null; setEnhancing(false); }
+    }
+  }
+
   async function send(override?: string, attached = files) {
     const content = override || draft.trim() || (attached.length ? "Please analyze the attached files." : "");
-    if (!content || generating || uploading || !historyReady) return;
+    if (!content || generating || enhancing || uploading || !historyReady) return;
     if (pendingRequest.current) return;
     const creatingImage = imageMode && !override;
     if (creatingImage && (content.length > 4000 || attached.length || messages.flatMap(message => message.attachments || []).length >= 20)) {
@@ -345,6 +368,7 @@ export default function ChatDashboard({ models, imageModels }: { models: ChatMod
     if (!temporary && !activeChat) setActiveChat(crypto.randomUUID());
     setMessages(conversation);
     setDraft("");
+    setOriginalPrompt(null);
     setFiles([]);
     setGenerating(true);
     input.current?.focus();
@@ -549,7 +573,7 @@ export default function ChatDashboard({ models, imageModels }: { models: ChatMod
         <nav className="rail-nav" aria-label="Chat shortcuts">
           <button className="rail-button" aria-label="Start new chat" title="New chat" onClick={() => { newChat(); setHistoryOpen(false); }}><Icon name="edit" /></button>
           <button ref={historyToggle} className={`rail-button ${historyOpen ? "rail-selected" : ""}`} aria-label="Chat history" title="Chat history" aria-expanded={historyOpen} aria-controls="chat-history" onClick={() => setHistoryOpen(previous => !previous)}><Icon name="history" /></button>
-          <button className={`rail-button ${imageMode ? "rail-selected" : ""}`} aria-label="Image generation" title="Generate images in chat" aria-pressed={imageMode} disabled={!historyReady || generating || uploading || !!files.length} onClick={() => { setHistoryOpen(false); setImageMode(previous => !previous); effortMenu.current?.removeAttribute("open"); input.current?.focus(); }}><Icon name="image" /></button>
+          <button className={`rail-button ${imageMode ? "rail-selected" : ""}`} aria-label="Image generation" title="Generate images in chat" aria-pressed={imageMode} disabled={!historyReady || generating || enhancing || uploading || !!files.length} onClick={() => { setHistoryOpen(false); setImageMode(previous => !previous); effortMenu.current?.removeAttribute("open"); input.current?.focus(); }}><Icon name="image" /></button>
           <button className={`rail-button rea-button ${reaOpen ? "rail-selected" : ""}`} aria-label="REA reverse engineer" title="REA · Reverse engineer a website or repository" aria-haspopup="dialog" disabled={generating || uploading || !historyReady} onClick={() => { setHistoryOpen(false); setReaError(""); setReaOpen(true); }}><Icon name="rea" /><span>REA</span></button>
         </nav>
         <div className="rail-bottom">
@@ -638,6 +662,11 @@ export default function ChatDashboard({ models, imageModels }: { models: ChatMod
             {files.map(file => <span className="attachment" key={file.id}>{file.kind === "image" ? <img className="attachment-thumbnail" src={`/api/uploads?id=${file.id}`} alt="" /> : <Icon name="file" />}<span>{file.name}</span><button type="button" aria-label={`Remove ${file.name}`} onClick={() => void removeFile(file)}><Icon name="close" width="14" height="14" /></button></span>)}
           </div>}
           {uploading && <p className="upload-status" role="status">{reaScanning ? "REA is inspecting your link…" : "Uploading and reading files…"}</p>}
+          {imageMode && <div className="prompt-enhancer" aria-busy={enhancing}>
+            <button type="button" className="enhance-button" disabled={!draft.trim() || !historyReady || generating || enhancing || uploading || listening} title={`Enhance using ${selectedModel.label}`} onClick={() => void enhancePrompt()}><Icon name="sparkle" /><span>{enhancing ? "Enhancing prompt…" : "Enhance prompt"}</span></button>
+            {enhancing ? <button type="button" className="enhance-button" onClick={stop}>Cancel</button> : originalPrompt !== null && <button type="button" className="enhance-button" disabled={generating} onClick={() => { setDraft(originalPrompt); setOriginalPrompt(null); input.current?.focus(); }}>Undo</button>}
+            <span className="sr-only" role="status">{enhancing ? "Enhancing image prompt" : originalPrompt !== null ? "Prompt enhanced. Review it before sending." : ""}</span>
+          </div>}
           <div className="composer-row">
             <details className="popover attachment-menu">
               <summary className="icon-button" aria-label="Add attachment" title="Add attachment" aria-disabled={imageMode || uploading || !historyReady} onClick={event => { if (imageMode || uploading || !historyReady) event.preventDefault(); }}><Icon name="plus" width="24" height="24" /></summary>
@@ -651,7 +680,7 @@ export default function ChatDashboard({ models, imageModels }: { models: ChatMod
               void uploadFiles(selected);
             }} />
             <label className="sr-only" htmlFor="message">Message ChatGPT</label>
-            <textarea ref={input} id="message" rows={1} maxLength={imageMode ? 4000 : undefined} disabled={!historyReady} value={draft} placeholder={!historyReady ? "Loading chat history…" : imageMode ? "Describe an image" : mode === "Work" ? "Ask about your work" : "Ask ChatGPT"} onPaste={event => {
+            <textarea ref={input} id="message" rows={1} maxLength={imageMode ? 4000 : undefined} readOnly={enhancing} disabled={!historyReady} value={draft} placeholder={!historyReady ? "Loading chat history…" : imageMode ? "Describe an image" : mode === "Work" ? "Ask about your work" : "Ask ChatGPT"} onPaste={event => {
               if (event.clipboardData.files.length) { event.preventDefault(); void uploadFiles(Array.from(event.clipboardData.files)); }
             }} onChange={event => setDraft(event.target.value)} onKeyDown={event => {
               if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -665,7 +694,7 @@ export default function ChatDashboard({ models, imageModels }: { models: ChatMod
                 {(["auto", "on", "off"] as const).map(value => <button type="button" key={value} aria-pressed={search === value} onClick={event => { setSearch(value); closeMenu(event); }}><span>{value === "auto" ? "Auto · Search when needed" : value === "on" ? "Always search the web" : "Off · No web search"}</span>{search === value && <Icon name="check" width="16" height="16" />}</button>)}
               </div>
             </details>}
-            {imageMode ? <div className="image-composer-controls"><label className="sr-only" htmlFor="image-chat-model">Image model</label><select id="image-chat-model" value={imageModel} disabled={generating} onChange={event => setImageModel(event.target.value)}>{imageModels.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select><button type="button" className="icon-button" aria-label="Switch to text chat" title="Switch to chat" disabled={generating} onClick={() => { setImageMode(false); input.current?.focus(); }}><Icon name="close" width="16" height="16" /></button></div> : <details ref={effortMenu} className="popover effort-menu" onKeyDown={event => {
+            {imageMode ? <div className="image-composer-controls"><label className="sr-only" htmlFor="image-chat-model">Image model</label><select id="image-chat-model" value={imageModel} disabled={generating || enhancing} onChange={event => setImageModel(event.target.value)}>{imageModels.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select><button type="button" className="icon-button" aria-label="Switch to text chat" title="Switch to chat" disabled={generating || enhancing} onClick={() => { setImageMode(false); input.current?.focus(); }}><Icon name="close" width="16" height="16" /></button></div> : <details ref={effortMenu} className="popover effort-menu" onKeyDown={event => {
               if (event.key === "Escape") {
                 event.currentTarget.open = false;
                 setModelPickerOpen(false);
@@ -692,9 +721,9 @@ export default function ChatDashboard({ models, imageModels }: { models: ChatMod
                 </>}
               </div>
             </details>}
-            <button type="button" className={`icon-button mic-button ${listening ? "active" : ""}`} aria-label={listening ? "Stop dictation" : "Dictate message"} aria-pressed={listening} title={listening ? "Stop dictation" : "Dictate"} onClick={dictate}><Icon name="mic" /></button>
+            <button type="button" className={`icon-button mic-button ${listening ? "active" : ""}`} aria-label={listening ? "Stop dictation" : "Dictate message"} aria-pressed={listening} title={listening ? "Stop dictation" : "Dictate"} disabled={enhancing} onClick={dictate}><Icon name="mic" /></button>
             {generating ? <button type="button" className="primary-button" aria-label="Stop response" title="Stop response" onClick={stop}><Icon name="stop" /></button>
-              : draft.trim() || files.length ? <button type="submit" disabled={uploading} className="primary-button" aria-label="Send message" title="Send message"><Icon name="arrow" /></button>
+              : draft.trim() || files.length ? <button type="submit" disabled={uploading || enhancing} className="primary-button" aria-label="Send message" title="Send message"><Icon name="arrow" /></button>
                 : <button type="button" className="primary-button" aria-label="Open voice input" title="Voice input" onClick={() => setVoiceOpen(true)}><Icon name="voice" /></button>}
           </div>
         </form>

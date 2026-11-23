@@ -1,8 +1,10 @@
 # Verification
 
-The workspace passed production build, strict TypeScript, and **29 automated tests** on Windows on November 23, 2026. This reports a tested configuration, not arbitrary cloud accounts.
+The workspace passed production build, strict TypeScript, and **32 automated tests** on Windows on November 23, 2026. This reports a tested configuration, not arbitrary cloud accounts.
 
 Browser checks use Playwright with installed Chrome and mocked private/provider routes. They exercise actual rendering, focus, downloads, reload, themes, sources, image placeholders, and mobile bounds without paid calls. Unit checks cover validation, provider parameters, parsing, private sessions, cancellation, and local-tool boundaries.
+
+Prompt enhancement checks cover text-only provider requests, prompt bounds, truncated responses, editable results, Undo, failures, cancellation, mobile layout, and session/origin rejection. A live GPT-6.1 Sol enhancement also preserved the requested “Alter” lettering and minimal product-photo constraints; this is one functionality sample, not a quality benchmark.
 
 ```powershell
 npm run build

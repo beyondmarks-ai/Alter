@@ -338,6 +338,11 @@ summary::-webkit-details-marker { display: none; }
 }
 
 .image-composer-controls { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.prompt-enhancer { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.enhance-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.enhance-button:hover:not(:disabled) { background: var(--surface-hover); }
+.enhance-button:disabled { opacity: .55; cursor: default; }
+.enhance-button:focus-visible { outline: 2px solid #86aaff; outline-offset: 2px; }
 .image-composer-controls select { max-width: 185px; min-height: 44px; padding: 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; }
 .image-composer-controls select:focus-visible { outline: 2px solid #86aaff; outline-offset: 2px; }
 .generated-image-frame { position: relative; width: min(480px, 100%); aspect-ratio: 1; border-radius: 18px; overflow: hidden; background: var(--surface); }

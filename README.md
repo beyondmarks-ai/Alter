@@ -84,6 +84,7 @@ Both commands bind to `127.0.0.1`. Pushing the repository does not deploy a publ
 - **Enter** sends; **Shift+Enter** adds a line; **Stop** cancels pending work.
 - The thinking pill opens its slider; its heading opens the chat model picker.
 - The sidebar image icon switches the composer to image generation. Its close control switches back to text chat.
+- **Enhance prompt** refines your image description in the same input bar using your selected chat model. Review or edit it, use **Undo** to restore your original, then Send to generate. Enhancement uses a separate billed text-model call and does not create an image.
 - **Escape** dismisses menus and dialogs. Uploads also support drag-and-drop and pasted images.
 
 ## Architecture
@@ -109,7 +110,7 @@ $env:TEST_URL = 'http://localhost:3001'
 npm test
 ```
 
-The suite covers **29 automated tests** across provider parameters, validation, private sessions, history, uploads, diagrams, citations, image UI, themes, and optional-tool boundaries. GitHub Actions runs build, type checking, and these tests without cloud credentials or paid calls.
+The suite covers **32 automated tests** across provider parameters, validation, private sessions, history, uploads, diagrams, citations, image UI, prompt enhancement, themes, and optional-tool boundaries. GitHub Actions runs build, type checking, and these tests without cloud credentials or paid calls.
 
 Separate `test:api`, `test:images`, `test:history`, and other `test:*` scripts exercise real integrations, require credentials, and can incur charges. See [verification notes](docs/VERIFICATION.md).
 
