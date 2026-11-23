@@ -1,0 +1,258 @@
+[
+  {
+    "id": "gpt-6.2-sol",
+    "label": "GPT-6.2 Sol",
+    "deployment": "dashboard-gpt-6.2-sol",
+    "version": "2026-11-17",
+    "endpoint": "https://railguardai617db570.openai.azure.com",
+    "keyEnv": "AZURE_FOUNDRY_RAILGUARDAI617DB570_KEY",
+    "provider": "openai",
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "gpt-6.2-astra",
+    "label": "GPT-6.2 Astra",
+    "deployment": "railway-vision-v2",
+    "version": "2026-11-17",
+    "endpoint": "https://railguardai617db570.openai.azure.com",
+    "keyEnv": "AZURE_FOUNDRY_RAILGUARDAI617DB570_KEY",
+    "provider": "openai",
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "gpt-6.1-terra",
+    "label": "GPT-6.1 Terra",
+    "deployment": "gpt-6.1-terra",
+    "version": "2026-10-26",
+    "endpoint": "https://rkmai-astra-617db5-260908.openai.azure.com",
+    "keyEnv": "AZURE_FOUNDRY_RKMAI_ASTRA_617DB5_260908_KEY",
+    "provider": "openai",
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "gpt-6.1-sol",
+    "label": "GPT-6.1 Sol",
+    "deployment": "stagehand-gpt-6.1-sol",
+    "version": "2026-09-29",
+    "endpoint": "https://stagehand-foundry-617db570.cognitiveservices.azure.com",
+    "keyEnv": "AZURE_FOUNDRY_STAGEHAND_FOUNDRY_617DB570_KEY",
+    "provider": "openai",
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "gpt-6-sol",
+    "label": "GPT-6 Sol",
+    "deployment": "gpt-6-sol",
+    "version": "2026-09-22",
+    "endpoint": "https://stagehand-foundry-617db570.cognitiveservices.azure.com",
+    "keyEnv": "AZURE_FOUNDRY_STAGEHAND_FOUNDRY_617DB570_KEY",
+    "provider": "openai",
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "gpt-6-luna",
+    "label": "GPT-6 Luna",
+    "deployment": "gpt-6-luna",
+    "version": "2026-09-22",
+    "endpoint": "https://stagehand-foundry-617db570.cognitiveservices.azure.com",
+    "keyEnv": "AZURE_FOUNDRY_STAGEHAND_FOUNDRY_617DB570_KEY",
+    "provider": "openai",
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "gpt-6-astra",
+    "label": "GPT-6 Astra",
+    "deployment": "gpt-6-astra",
+    "version": "2026-09-03",
+    "endpoint": "https://stagehand-foundry-617db570.cognitiveservices.azure.com",
+    "keyEnv": "AZURE_FOUNDRY_STAGEHAND_FOUNDRY_617DB570_KEY",
+    "provider": "openai",
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "gpt-5.6-terra",
+    "label": "GPT-5.6 Terra",
+    "deployment": "gpt-5.6-terra",
+    "version": "2026-07-09",
+    "endpoint": "https://stagehand-foundry-617db570.cognitiveservices.azure.com",
+    "keyEnv": "AZURE_FOUNDRY_STAGEHAND_FOUNDRY_617DB570_KEY",
+    "provider": "openai",
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "gpt-5.6-sol",
+    "label": "GPT-5.6 Sol",
+    "deployment": "gpt-5.6-sol",
+    "version": "2026-07-09",
+    "endpoint": "https://stagehand-foundry-617db570.cognitiveservices.azure.com",
+    "keyEnv": "AZURE_FOUNDRY_STAGEHAND_FOUNDRY_617DB570_KEY",
+    "provider": "openai",
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "gpt-5.6-luna",
+    "label": "GPT-5.6 Luna",
+    "deployment": "gpt-5.6-luna",
+    "version": "2026-07-09",
+    "endpoint": "https://stagehand-foundry-617db570.cognitiveservices.azure.com",
+    "keyEnv": "AZURE_FOUNDRY_STAGEHAND_FOUNDRY_617DB570_KEY",
+    "provider": "openai",
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  {
+    "id": "gpt-5.5",
+    "label": "GPT-5.5",
+    "deployment": "gpt-5.5",
+    "version": "2026-04-24",
+    "endpoint": "https://stagehand-foundry-617db570.cognitiveservices.azure.com",
+    "keyEnv": "AZURE_FOUNDRY_STAGEHAND_FOUNDRY_617DB570_KEY",
+    "provider": "openai",
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+    ]
+  },
+  {
+    "id": "gpt-5.4-mini",
+    "label": "GPT-5.4 Mini",
+    "deployment": "gpt-5-4-mini-fast",
+    "version": "2026-03-17",
+    "endpoint": "https://rkmai-astra-617db5-260908.openai.azure.com",
+    "keyEnv": "AZURE_FOUNDRY_RKMAI_ASTRA_617DB5_260908_KEY",
+    "provider": "openai",
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+    ]
+  },
+  {
+    "id": "gpt-5.3-codex",
+    "label": "GPT-5.3 Codex",
+    "deployment": "gpt-5.3-codex",
+    "version": "2026-02-24",
+    "endpoint": "https://stagehand-foundry-617db570.cognitiveservices.azure.com",
+    "keyEnv": "AZURE_FOUNDRY_STAGEHAND_FOUNDRY_617DB570_KEY",
+    "provider": "openai",
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+    ]
+  },
+  {
+    "id": "gpt-4.1-nano",
+    "label": "GPT-4.1 Nano",
+    "deployment": "question-generator",
+    "version": "2025-04-14",
+    "endpoint": "https://dyslexia-ai-617db5.openai.azure.com",
+    "keyEnv": "AZURE_FOUNDRY_DYSLEXIA_AI_617DB5_KEY",
+    "provider": "openai",
+    "efforts": [
+      "standard"
+    ]
+  },
+  {
+    "id": "gpt-4.1-mini",
+    "label": "GPT-4.1 Mini",
+    "deployment": "railway-vision",
+    "version": "2025-04-14",
+    "endpoint": "https://railguardai617db570.openai.azure.com",
+    "keyEnv": "AZURE_FOUNDRY_RAILGUARDAI617DB570_KEY",
+    "provider": "openai",
+    "efforts": [
+      "standard"
+    ]
+  },
+  {
+    "id": "gpt-4.1",
+    "label": "GPT-4.1",
+    "deployment": "gpt-4.1",
+    "version": "2025-04-14",
+    "endpoint": "https://rkmai-astra-617db5-260908.openai.azure.com",
+    "keyEnv": "AZURE_FOUNDRY_RKMAI_ASTRA_617DB5_260908_KEY",
+    "provider": "openai",
+    "efforts": [
+      "standard"
+    ]
+  },
+  {
+    "id": "claude-sonnet-5",
+    "label": "Claude Sonnet 5",
+    "deployment": "claude-sonnet-5",
+    "version": "2",
+    "endpoint": "https://synopsis-resource.services.ai.azure.com",
+    "keyEnv": "AZURE_FOUNDRY_SYNOPSIS_RESOURCE_KEY",
+    "provider": "anthropic",
+    "efforts": [
+      "low",
+      "medium",
+      "high",
+      "max"
+    ]
+  }
+]

@@ -1,0 +1,18 @@
+node_modules/
+.rea-work/
+.codex-runtime/
+.env*
+!.env.example
+.next/
+*.tsbuildinfo
+__pycache__/
+next-env.d.ts
+evidence/*
+!evidence/.gitkeep
+.alter/
+Projects/
+*.log
+.DS_Store
+# Workspace-specific cloud inventories stay local.
+/IMAGE-MODELS.md
+/MODEL-TESTS.md

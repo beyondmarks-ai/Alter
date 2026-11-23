@@ -1,0 +1,56 @@
+{
+  "name": "alter",
+  "version": "1.0.0",
+  "private": true,
+  "overrides": {
+    "exceljs": {
+      "uuid": "^11.1.1"
+    }
+  },
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "test:models": "node scripts/test-foundry.mjs",
+    "test:api": "node scripts/test-chat-api.mjs",
+    "test:history": "node scripts/test-history-api.mjs",
+    "test:diagrams": "node scripts/test-diagram-api.mjs",
+    "test:uploads": "node scripts/test-upload-api.mjs",
+    "test:vision": "node scripts/test-vision-models.mjs",
+    "test:rea": "node scripts/test-rea-api.mjs",
+    "test:codex": "node scripts/test-codex-handover.mjs",
+    "test:search-models": "node scripts/test-search-models.mjs",
+    "test:images": "node scripts/test-image-api.mjs",
+    "screenshots": "node scripts/capture-readme.mjs"
+  },
+  "dependencies": {
+    "@azure/storage-blob": "^12.34.0",
+    "@yogesharc/thinking-orbs": "^0.1.2",
+    "dompurify": "^3.5.0",
+    "exceljs": "^4.4.0",
+    "fast-xml-parser": "^5.12.1",
+    "fflate": "^0.8.3",
+    "mammoth": "^1.13.0",
+    "mermaid": "^12.3.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "sharp": "^0.35.5",
+    "word-extractor": "^1.0.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "playwright": "^1.58.0",
+    "typescript": "^5.9.0"
+  },
+  "description": "An AI workspace for chat, web search, image generation, and private history.",
+  "engines": {
+    "node": ">=24"
+  }
+}
