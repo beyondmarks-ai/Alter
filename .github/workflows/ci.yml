@@ -24,18 +24,24 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run typecheck
-      - name: Start the test server
+      - name: Run tests with the server
         shell: pwsh
         run: |
-          Start-Process -FilePath (Get-Command node).Source -ArgumentList 'node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '3001' -WindowStyle Hidden -RedirectStandardOutput 'evidence/server.log' -RedirectStandardError 'evidence/server-error.log'
-          for ($attempt = 0; $attempt -lt 60; $attempt++) {
-            try {
-              if ((Invoke-WebRequest -Uri $env:TEST_URL -UseBasicParsing).StatusCode -eq 200) { exit 0 }
-            } catch {}
-            Start-Sleep -Milliseconds 500
+          $alterTestServer = Start-Process -FilePath (Get-Command node).Source -ArgumentList 'node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '3001' -WindowStyle Hidden -RedirectStandardOutput 'evidence/server.log' -RedirectStandardError 'evidence/server-error.log' -PassThru
+          try {
+            $alterServerReady = $false
+            for ($attempt = 0; $attempt -lt 60; $attempt++) {
+              try {
+                if ((Invoke-WebRequest -Uri $env:TEST_URL -UseBasicParsing).StatusCode -eq 200) { $alterServerReady = $true; break }
+              } catch {}
+              Start-Sleep -Milliseconds 500
+            }
+            if (-not $alterServerReady) { throw 'The test server did not start.' }
+            npm test
+            if ($LASTEXITCODE -ne 0) { throw 'Tests failed.' }
+          } finally {
+            if (-not $alterTestServer.HasExited) { Stop-Process -Id $alterTestServer.Id }
           }
-          throw 'The test server did not start.'
-      - run: npm test
       - name: Save failure evidence
         if: failure()
         uses: actions/upload-artifact@v4
