@@ -18,7 +18,7 @@ Choose a model, explore an idea, inspect its sources, and create an image from t
 | **Chat with your models** | Configured Azure deployments, supported thinking levels, multi-turn replies, and cancellation. |
 | **Search with sources** | Auto, Always, or Off; publisher citations, previews, and distinct cited/consulted source lists. |
 | **Generate images in chat** | Choose an image model and press Enter. A large working orb reserves the image layout until the result arrives. |
-| **Dashboard accounts and credits** | Shared sign-in, purchased model access, current credit balances, and server-enforced permissions. |
+| **Dashboard accounts and credits** | Shared sign-in, purchase prompts for locked models, live credits beneath the model name, and server-enforced permissions. |
 | **Keep private history** | Account-scoped Azure Blob storage, topic titles, restore after reload, temporary chats, and a local recovery copy. |
 | **Bring your files** | Images, PDF, Word, Excel, PowerPoint, text, and source files with authenticated original downloads. |
 | **Make answers visual** | Markdown, code, tables, and Mermaid diagrams with zoom, expanded views, and SVG download. |

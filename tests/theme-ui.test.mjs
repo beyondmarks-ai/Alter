@@ -35,8 +35,8 @@ test("themes invert chat/sidebar, persist without changing drafts, and support k
     assert.equal(await color(".history-panel", "backgroundColor"), "rgb(23, 25, 28)");
     await page.getByRole("button", { name: "Hide chat history", exact: true }).click();
     await page.getByRole("button", { name: "REA reverse engineer", exact: true }).click();
-    await page.waitForFunction(() => getComputedStyle(document.querySelector(".rea-dialog")).backgroundColor === "rgb(245, 247, 250)");
-    assert.equal(await color(".rea-dialog", "backgroundColor"), "rgb(245, 247, 250)");
+    await page.waitForFunction(() => getComputedStyle(document.querySelector(".rea-dialog[open]")).backgroundColor === "rgb(245, 247, 250)");
+    assert.equal(await color(".rea-dialog[open]", "backgroundColor"), "rgb(245, 247, 250)");
     assert.equal(await color(".rea-submit", "color"), "rgb(255, 255, 255)");
     await page.getByRole("button", { name: "Close REA", exact: true }).click();
     await input.press("Enter");

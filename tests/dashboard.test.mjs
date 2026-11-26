@@ -25,7 +25,7 @@ test("welcome, conversation, controls, cancellation and responsive layout", asyn
     await page.getByRole("heading", { name: "Where should we begin?" }).waitFor();
     const modelStatus = page.getByLabel("Current model", { exact: true });
     assert.equal(await modelStatus.locator("span").textContent(), "GPT-6.1 Sol");
-    assert.equal(await modelStatus.locator("small").textContent(), "Medium thinking");
+    assert.equal(await modelStatus.locator(".model-thinking").textContent(), "Medium thinking");
     assert.equal(await page.locator('.topbar [aria-label="Temporary chat"]').count(), 0);
     const composer = await page.locator(".composer").boundingBox();
     assert.equal(composer.width, 768);
@@ -45,7 +45,7 @@ test("welcome, conversation, controls, cancellation and responsive layout", asyn
     assert.equal(await thinkingSlider.getAttribute("aria-valuetext"), "Extra high");
     await thinkingSlider.press("End");
     assert.equal(await thinkingSlider.getAttribute("aria-valuetext"), "Max");
-    assert.equal(await modelStatus.locator("small").textContent(), "Max thinking");
+    assert.equal(await modelStatus.locator(".model-thinking").textContent(), "Max thinking");
     await thinkingSlider.press("Home");
     assert.equal(await thinkingSlider.getAttribute("aria-valuetext"), "Low");
     await thinkingSlider.press("ArrowRight");
@@ -64,7 +64,7 @@ test("welcome, conversation, controls, cancellation and responsive layout", asyn
     await page.getByRole("button", { name: "Choose model, current model: GPT-5.6 Sol", exact: true }).click();
     await page.getByRole("button", { name: "GPT-4.1 Mini", exact: true }).click();
     assert.equal(await modelStatus.locator("span").textContent(), "GPT-4.1 Mini");
-    assert.equal(await modelStatus.locator("small").textContent(), "Standard");
+    assert.equal(await modelStatus.locator(".model-thinking").textContent(), "Standard");
     await page.getByLabel("Thinking level: Standard", { exact: true }).click();
     assert.equal(await thinkingSlider.isDisabled(), true);
     await page.getByRole("button", { name: "Choose model, current model: GPT-4.1 Mini", exact: true }).click();
@@ -94,7 +94,7 @@ test("welcome, conversation, controls, cancellation and responsive layout", asyn
     assert.equal(await page.locator(".message.assistant").count(), 1);
     await page.getByRole("button", { name: "New chat", exact: true }).click();
     assert.equal(await modelStatus.locator("span").textContent(), "GPT-6.1 Sol");
-    assert.equal(await modelStatus.locator("small").textContent(), "Medium thinking");
+    assert.equal(await modelStatus.locator(".model-thinking").textContent(), "Medium thinking");
     assert.equal(await page.locator(".message").count(), 0);
     await page.getByRole("textbox").fill("Simulate failure");
     await page.getByRole("textbox").press("Enter");

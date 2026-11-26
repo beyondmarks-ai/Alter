@@ -19,7 +19,7 @@ function isUploadedFile(value: unknown): value is UploadedFile {
 }
 type SearchSource = { url: string; title: string; cited?: boolean };
 type Message = { role: "user" | "assistant"; content: string; files?: string[]; attachments?: UploadedFile[]; searched?: boolean; sources?: SearchSource[]; imageModel?: string };
-type ChatModel = { id: string; label: string; efforts: string[]; available?: boolean };
+type ChatModel = { id: string; label: string; efforts: string[]; available?: boolean; reason?: string };
 type SavedChat = { id: string; messages: Message[]; model: string; effort: string; updated: number; title?: string; pending?: boolean; revision?: string; imageModel?: string };
 const chatFingerprint = (chat: SavedChat) => JSON.stringify({ id: chat.id, messages: chat.messages, model: chat.model, effort: chat.effort, imageModel: chat.imageModel });
 const legacyHistoryKey = "rea-chat-history-v1";
@@ -52,9 +52,9 @@ type Recognition = {
   onend: (() => void) | null;
 };
 
-export default function ChatDashboard({ models, imageModels, accountId, allowCodex = false }: { models: ChatModel[]; imageModels: { id: string; label: string; available?: boolean }[]; accountId?: string; allowCodex?: boolean }) {
+export default function ChatDashboard({ models, imageModels, accountId, credits, allowCodex = false }: { models: ChatModel[]; imageModels: { id: string; label: string; available?: boolean; reason?: string }[]; accountId?: string; credits?: number; allowCodex?: boolean }) {
   const historyKey = accountId ? `${legacyHistoryKey}:${accountId}` : legacyHistoryKey;
-  const defaultModel = models.find(item => item.id === "gpt-6.1-sol" && item.available !== false) || models.find(item => item.available !== false) || models[0];
+  const defaultModel = models.find(item => item.id === "gpt-6.1-sol" && item.available !== false) || models.find(item => item.available !== false) || models.find(item => item.reason === "Insufficient credits") || models[0];
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [mode, setMode] = useState("Chat");
@@ -63,7 +63,7 @@ export default function ChatDashboard({ models, imageModels, accountId, allowCod
   const [modelPickerOpen, setModelPickerOpen] = useState(false);
   const [temporary, setTemporary] = useState(false);
   const [imageMode, setImageMode] = useState(models.every(item => item.available === false) && imageModels.some(item => item.available !== false));
-  const [imageModel, setImageModel] = useState((imageModels.find(item => item.available !== false) || imageModels[0]).id);
+  const [imageModel, setImageModel] = useState((imageModels.find(item => item.available !== false) || imageModels.find(item => item.reason === "Insufficient credits") || imageModels[0]).id);
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const [uploading, setUploading] = useState(false);
   const uploadBusy = useRef(false);
@@ -74,6 +74,8 @@ export default function ChatDashboard({ models, imageModels, accountId, allowCod
   const [search, setSearch] = useState<"auto" | "on" | "off">("auto");
   const [listening, setListening] = useState(false);
   const [notice, setNotice] = useState("");
+  const [accessNotice, setAccessNotice] = useState<{ label: string; credits: boolean } | null>(null);
+  const accessDialog = useRef<HTMLDialogElement>(null);
   const [handingOver, setHandingOver] = useState(false);
   const handoverBusy = useRef(false);
   const temporaryChatId = useRef<string | null>(null);
@@ -112,6 +114,13 @@ export default function ChatDashboard({ models, imageModels, accountId, allowCod
   const thinkingIndex = thinkingLevels.indexOf(effort);
   const effortLabel = effortLabels[effort];
   const title = history.find(chat => chat.id === activeChat)?.title || chatTitle(messages);
+  function explainAccess(item: { label: string; reason?: string }, status?: number) {
+    setAccessNotice({ label: item.label, credits: status === 402 || item.reason === "Insufficient credits" });
+  }
+  useEffect(() => {
+    if (accessNotice) accessDialog.current?.showModal();
+    else accessDialog.current?.close();
+  }, [accessNotice]);
 
   useEffect(() => {
     if (!models.some(item => item.id === model && item.available !== false)) {
@@ -347,7 +356,7 @@ export default function ChatDashboard({ models, imageModels, accountId, allowCod
   }
 
   async function enhancePrompt() {
-    if (selectedModel.available === false) { setNotice("Unlock a chat model and add credits on the dashboard to enhance prompts."); return; }
+    if (selectedModel.available === false) { explainAccess(selectedModel); return; }
     if (!draft.trim() || !imageMode || !historyReady || generating || enhancing || uploading || listening || pendingRequest.current) return;
     const original = draft;
     const controller = new AbortController();
@@ -356,6 +365,7 @@ export default function ChatDashboard({ models, imageModels, accountId, allowCod
     try {
       const response = await fetch("/api/images/enhance", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: original, model }), signal: controller.signal });
       const result = await response.json();
+      if ((response.status === 402 || response.status === 403 && /^Model not unlocked$|^This model is locked\b/i.test(result.error || ""))) { explainAccess(selectedModel, response.status); return; }
       if (!response.ok) throw new Error(result.error || "Couldn't enhance the prompt. Please try again.");
       if (typeof result.prompt !== "string" || !result.prompt.trim() || result.prompt.length > 4000) throw new Error("The enhancer returned an invalid prompt. Please try again.");
       if (!controller.signal.aborted) { setOriginalPrompt(original); setDraft(result.prompt); }
@@ -371,7 +381,7 @@ export default function ChatDashboard({ models, imageModels, accountId, allowCod
     if (!content || generating || enhancing || uploading || !historyReady) return;
     if (pendingRequest.current) return;
     const creatingImage = imageMode && !override;
-    if ((creatingImage ? selectedImageModel : selectedModel).available === false) { setNotice("This model is locked. Check your dashboard model access and credits."); return; }
+    if ((creatingImage ? selectedImageModel : selectedModel).available === false) { explainAccess(creatingImage ? selectedImageModel : selectedModel); return; }
     if (creatingImage && (content.length > 4000 || attached.length || messages.flatMap(message => message.attachments || []).length >= 20)) {
       setNotice(attached.length ? "Image generation uses a text prompt. Remove attachments or switch to chat." : content.length > 4000 ? "Describe your image in up to 4,000 characters." : "This chat has reached its attachment limit. Start a new chat.");
       return;
@@ -393,6 +403,11 @@ export default function ChatDashboard({ models, imageModels, accountId, allowCod
         signal: controller.signal,
       });
       const reply = await response.json();
+      if (response.status === 402 || response.status === 403 && /^Model not unlocked$|^This model is locked\b/i.test(reply.error || "")) {
+        explainAccess(creatingImage ? selectedImageModel : selectedModel, response.status);
+        setDraft(content); setFiles(attached); setMessages(messages);
+        return;
+      }
       if (!response.ok) throw new Error(reply.error || "Couldn't get a response. Please try again.");
       if (creatingImage) {
         if (!reply.image || reply.image.model !== imageModel || !isUploadedFile(reply.image.file) || reply.image.file.kind !== "image" || !["image/png", "image/jpeg", "image/webp"].includes(reply.image.file.type) || reply.image.file.size <= 0 || reply.image.file.size > 10 * 1024 * 1024) throw new Error("The image model returned an invalid response.");
@@ -416,6 +431,7 @@ export default function ChatDashboard({ models, imageModels, accountId, allowCod
       if (pendingRequest.current === controller) {
         pendingRequest.current = null;
         setGenerating(false);
+        window.dispatchEvent(new Event("alter-account-refresh"));
       }
     }
   }
@@ -640,9 +656,10 @@ export default function ChatDashboard({ models, imageModels, accountId, allowCod
             </details>
             <button className="icon-button" onClick={copyChat} aria-label="Share conversation" title="Copy conversation to share"><Icon name="share" /></button>
             </>}
-            <div className="model-status" aria-label="Current model" aria-live="polite">
+            <div className="model-status" aria-label="Current model">
               <span>{imageMode ? selectedImageModel.label : selectedModel.label}</span>
-              <small>{imageMode ? "Image generation" : effort === "standard" ? "Standard" : `${effortLabel} thinking`}</small>
+              {credits !== undefined && <small className="model-credits" role="status" aria-atomic="true">{credits.toLocaleString(undefined, { maximumFractionDigits: 4 })} credits remaining</small>}
+              <small className="model-thinking">{imageMode ? "Image generation" : effort === "standard" ? "Standard" : `${effortLabel} thinking`}</small>
             </div>
           </div>
       </header>
@@ -708,7 +725,7 @@ export default function ChatDashboard({ models, imageModels, accountId, allowCod
                 {(["auto", "on", "off"] as const).map(value => <button type="button" key={value} aria-pressed={search === value} onClick={event => { setSearch(value); closeMenu(event); }}><span>{value === "auto" ? "Auto · Search when needed" : value === "on" ? "Always search the web" : "Off · No web search"}</span>{search === value && <Icon name="check" width="16" height="16" />}</button>)}
               </div>
             </details>}
-            {imageMode ? <div className="image-composer-controls"><label className="sr-only" htmlFor="image-chat-model">Image model</label><select id="image-chat-model" value={imageModel} disabled={generating || enhancing} onChange={event => setImageModel(event.target.value)}>{imageModels.map(item => <option key={item.id} value={item.id} disabled={item.available === false}>{item.label}{item.available === false ? " - Locked" : ""}</option>)}</select><button type="button" className="icon-button" aria-label="Switch to text chat" title="Switch to chat" disabled={generating || enhancing} onClick={() => { setImageMode(false); input.current?.focus(); }}><Icon name="close" width="16" height="16" /></button></div> : <details ref={effortMenu} className="popover effort-menu" onKeyDown={event => {
+            {imageMode ? <div className="image-composer-controls"><label className="sr-only" htmlFor="image-chat-model">Image model</label><select id="image-chat-model" value={imageModel} disabled={generating || enhancing} onChange={event => { const item = imageModels.find(model => model.id === event.target.value)!; if (item.available === false) { event.target.value = imageModel; explainAccess(item); } else setImageModel(item.id); }}>{imageModels.map(item => <option key={item.id} value={item.id}>{item.label}{item.available === false ? " - Locked" : ""}</option>)}</select><button type="button" className="icon-button" aria-label="Switch to text chat" title="Switch to chat" disabled={generating || enhancing} onClick={() => { setImageMode(false); input.current?.focus(); }}><Icon name="close" width="16" height="16" /></button></div> : <details ref={effortMenu} className="popover effort-menu" onKeyDown={event => {
               if (event.key === "Escape") {
                 event.currentTarget.open = false;
                 setModelPickerOpen(false);
@@ -722,11 +739,12 @@ export default function ChatDashboard({ models, imageModels, accountId, allowCod
             }}>
               <summary className="effort-control" aria-label={`Thinking level: ${effortLabel}`} title={`${selectedModel.label} · ${effortLabel} thinking`} onClick={() => setModelPickerOpen(false)}><span>{effortLabel}</span><Icon name="chevron" width="16" height="16" /></summary>
               <div className={`menu ${modelPickerOpen ? "model-panel" : "thinking-panel"}`}>
-                {modelPickerOpen ? models.map(item => <button type="button" key={item.id} disabled={item.available === false} title={item.available === false ? "Unlock this model on the dashboard" : undefined} aria-pressed={model === item.id} onClick={event => {
+                {modelPickerOpen ? models.map(item => <button type="button" key={item.id} data-locked={item.available === false} title={item.available === false ? "Purchase this model in Dashboard" : undefined} aria-pressed={model === item.id} onClick={event => {
+                  if (item.available === false) { closeMenu(event); explainAccess(item); return; }
                   setModel(item.id);
                   if (!item.efforts.includes(effort)) setEffort(item.efforts.includes("medium") ? "medium" : item.efforts[0]);
                   closeMenu(event);
-                }}>{item.label}{model === item.id && <Icon name="check" width="16" height="16" />}</button>) : <>
+                }}>{item.label}{item.available === false ? <small>Locked</small> : model === item.id && <Icon name="check" width="16" height="16" />}</button>) : <>
                   <button type="button" className="thinking-heading" aria-label={`Choose model, current model: ${selectedModel.label}`} title={`Choose model · ${selectedModel.label}`} onClick={() => setModelPickerOpen(true)}>{effortLabel}<Icon name="chevron" width="12" height="12" /></button>
                   <div className="thinking-range">
                     <input type="range" min="0" max={Math.max(thinkingLevels.length - 1, 1)} step="1" value={thinkingIndex} disabled={thinkingLevels.length === 1} aria-label="Thinking level" aria-valuetext={effortLabel} onChange={event => setEffort(thinkingLevels[Number(event.currentTarget.value)])} style={{ background: `linear-gradient(to right, #4d83f7 ${thinkingLevels.length > 1 ? thinkingIndex / (thinkingLevels.length - 1) * 100 : 0}%, #444 ${thinkingLevels.length > 1 ? thinkingIndex / (thinkingLevels.length - 1) * 100 : 0}%)` }} />
@@ -757,6 +775,11 @@ export default function ChatDashboard({ models, imageModels, accountId, allowCod
           {reaScanning && <p className="rea-progress" role="status">Inspecting sources and tracing the structure…</p>}
           <div className="rea-dialog-actions"><button type="button" className="rea-cancel" onClick={closeRea}>{reaScanning ? "Cancel inspection" : "Cancel"}</button><button type="submit" className="rea-submit" disabled={reaScanning || !reaUrl.trim()}><Icon name="rea" />{reaScanning ? "Inspecting…" : "Analyze link"}</button></div>
         </form>
+      </dialog>
+      <dialog ref={accessDialog} className="rea-dialog" onCancel={() => setAccessNotice(null)} aria-labelledby="access-title" aria-describedby="access-description">
+        <h2 id="access-title">{accessNotice?.credits ? "Add credits to continue" : "Purchase this model in Dashboard"}</h2>
+        <p id="access-description">{accessNotice?.credits ? `You don't have enough credits to use ${accessNotice.label}. Add credits in your Beyond Marks dashboard, then return to Alter.` : `${accessNotice?.label || "This model"} isn't included in your account. Purchase or unlock it in your Beyond Marks dashboard, then return to Alter.`}</p>
+        <div className="rea-dialog-actions"><button type="button" onClick={() => setAccessNotice(null)}>Close</button><a className="access-dashboard-link" href="https://dashboard.beyondmarks.ai" target="_blank" rel="noopener noreferrer">{accessNotice?.credits ? "Add credits in Dashboard" : "Purchase model in Dashboard"}</a></div>
       </dialog>
       <dialog ref={dialog} className="voice-dialog" onCancel={() => { recognition.current?.stop(); setVoiceOpen(false); }} onClick={event => {
         if (event.target === event.currentTarget) { recognition.current?.stop(); setVoiceOpen(false); }

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ChatDashboard from "./chat-dashboard";
 
 type Account = { user: { id: string; name: string; credits: number; verified: boolean; role?: string }; models: { id: string; allowed: boolean; cost: number; reason?: string }[] };
@@ -11,23 +11,32 @@ export default function AccountGate({ models, imageModels }: { models: ChatModel
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const refreshing = useRef(false);
+  const revision = useRef(0);
   async function refresh() {
+    if (refreshing.current) return;
+    refreshing.current = true;
+    const current = revision.current;
     try {
-      const response = await fetch("/api/account", { cache: "no-store" });
+      const response = await fetch("/api/account", { cache: "no-store", signal: AbortSignal.timeout(15000) });
       const result = await response.json();
+      if (current !== revision.current) return;
       if (response.status === 401) { setAccount(null); return; }
       if (!response.ok) throw new Error(result.error || "Couldn't load your account.");
       if (!result.user || !Array.isArray(result.models)) throw new Error("Invalid account response.");
       setAccount(result); setError("");
     } catch (error) { setError(error instanceof Error ? error.message : "Account service unavailable."); }
-    finally { setLoading(false); }
+    finally { refreshing.current = false; setLoading(false); }
   }
   useEffect(() => {
     void refresh();
     const refreshAccount = () => { void refresh(); };
+    const refreshVisible = () => { if (document.visibilityState === "visible") void refresh(); };
+    const timer = window.setInterval(refreshVisible, 5000);
     window.addEventListener("alter-account-refresh", refreshAccount);
     window.addEventListener("focus", refreshAccount);
-    return () => { window.removeEventListener("alter-account-refresh", refreshAccount); window.removeEventListener("focus", refreshAccount); };
+    document.addEventListener("visibilitychange", refreshVisible);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", refreshVisible); window.removeEventListener("alter-account-refresh", refreshAccount); window.removeEventListener("focus", refreshAccount); };
   }, []);
   async function signIn(event: React.FormEvent) {
     event.preventDefault(); setBusy(true); setError("");
@@ -44,17 +53,19 @@ export default function AccountGate({ models, imageModels }: { models: ChatModel
     try {
       const response = await fetch("/api/account", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: "{}" });
       if (!response.ok) throw new Error("Couldn't sign out. Please try again.");
+      revision.current++;
       setAccount(null);
     } catch (error) { setError(error instanceof Error ? error.message : "Couldn't sign out."); }
     finally { setBusy(false); }
   }
-  const accessKey = account?.models.filter(model => model.allowed).map(model => model.id).sort().join(",") || "";
-  const chatModels = useMemo(() => models.map(model => ({ ...model, available: accessKey.split(",").includes(model.id) })), [models, accessKey]);
-  const availableImages = useMemo(() => imageModels.map(model => ({ ...model, available: accessKey.split(",").includes(model.id) })), [imageModels, accessKey]);
+  const accessKey = JSON.stringify(account?.models || []);
+  const access = useMemo(() => new Map<string, Account["models"][number]>(JSON.parse(accessKey).map((item: Account["models"][number]) => [item.id, item])), [accessKey]);
+  const chatModels = useMemo(() => models.map(model => ({ ...model, available: access.get(model.id)?.allowed === true, reason: access.get(model.id)?.reason })), [models, access]);
+  const availableImages = useMemo(() => imageModels.map(model => ({ ...model, available: access.get(model.id)?.allowed === true, reason: access.get(model.id)?.reason })), [imageModels, access]);
   const unlocked = account?.models.some(model => model.allowed);
   if (loading) return <main className="account-screen"><p role="status">Loading your account…</p></main>;
   return <div className={account?.user.verified ? "account-workspace" : undefined}>
-    {account?.user.verified ? <ChatDashboard key={account.user.id} accountId={account.user.id} allowCodex={account.user.role === "admin"} models={chatModels} imageModels={availableImages} /> : <main className="account-screen"><section className="account-card">
+    {account?.user.verified ? <ChatDashboard key={account.user.id} accountId={account.user.id} credits={account.user.credits} allowCodex={account.user.role === "admin"} models={chatModels} imageModels={availableImages} /> : <main className="account-screen"><section className="account-card">
       <h1>{account ? "Your Alter access" : "Sign in to Alter"}</h1>
       <p>{account ? !account.user.verified ? "Your dashboard account needs verification before you can use models." : "You need an unlocked model and enough dashboard credits to use Alter." : "Use your Beyond Marks dashboard account. Your model access and credits carry over."}</p>
       {!account && <form onSubmit={signIn}>
@@ -66,6 +77,6 @@ export default function AccountGate({ models, imageModels }: { models: ChatModel
       <button type="button" disabled={busy} onClick={() => void refresh()}>Refresh access</button>
       {error && <p role="alert">{error}</p>}
     </section></main>}
-    {account && <aside className="account-status" aria-label="Dashboard account"><span>{account.user.name} · {account.user.credits} credits{!unlocked ? " · No model access" : ""}</span><a href="https://dashboard.beyondmarks.ai" target="_blank" rel="noopener noreferrer">Dashboard</a><button disabled={busy} onClick={() => void refresh()} aria-label="Refresh credits">Refresh</button><button disabled={busy} onClick={() => void signOut()}>Sign out</button></aside>}
+    {account && <aside className="account-status" aria-label="Dashboard account"><span>{account.user.name}{!unlocked ? " · No model access" : ""}</span><a href="https://dashboard.beyondmarks.ai" target="_blank" rel="noopener noreferrer">Dashboard</a><button disabled={busy} onClick={() => void refresh()} aria-label="Refresh credits">Refresh</button><button disabled={busy} onClick={() => void signOut()}>Sign out</button></aside>}
   </div>;
 }

@@ -397,3 +397,7 @@ html, body, .sidebar-rail, .rail-nav, .rail-brand span, .rail-avatar, .history-p
 :root[data-theme="light"] .rea-dialog .rea-error { color: #a42b27; }
 :root[data-theme="light"] .rea-heading-icon, :root[data-theme="light"] .rea-dialog .rea-progress { color: #945022; }
 :root[data-theme="light"] .diagram-source pre { color: #dce6f2; background: #171717; }
+
+.model-status .model-credits { color: var(--text); font-variant-numeric: tabular-nums; }
+.access-dashboard-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; background: var(--blue); color: white; border-radius: 12px; text-decoration: none; font-size: 14px; }
+.rea-dialog-actions { flex-wrap: wrap; }
