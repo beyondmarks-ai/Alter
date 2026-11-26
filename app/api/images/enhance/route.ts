@@ -1,3 +1,4 @@
+import { dashboardRequest } from "@/lib/dashboard-account.mjs";
 import { FoundryError } from "@/lib/foundry.mjs";
 import { HistoryError, session } from "@/lib/chat-history.mjs";
 import { enhanceImagePrompt } from "@/lib/image-prompt.mjs";
@@ -6,7 +7,7 @@ export const runtime = "nodejs";
 const state = globalThis as typeof globalThis & { alterPromptRequests?: Set<string> };
 const pending = state.alterPromptRequests ||= new Set<string>();
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   let owner: string | undefined;
   let admitted = false;
   try {
@@ -37,3 +38,5 @@ export async function POST(request: Request) {
     return Response.json({ error: error instanceof FoundryError || error instanceof HistoryError ? error.message : "Couldn't enhance the prompt. Please try again." }, { status: error instanceof FoundryError || error instanceof HistoryError ? error.status : 502, headers: { "Cache-Control": "no-store" } });
   } finally { if (admitted && owner) pending.delete(owner); }
 }
+
+export async function POST(request: Request) { return dashboardRequest(request, () => handlePOST(request)); }

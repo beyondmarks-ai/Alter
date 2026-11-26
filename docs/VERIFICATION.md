@@ -1,8 +1,10 @@
 # Verification
 
-The workspace passed production build, strict TypeScript, and **32 automated tests** on Windows on November 23, 2026. This reports a tested configuration, not arbitrary cloud accounts.
+The workspace passed production build, strict TypeScript, and **35 automated tests** on Windows on November 26, 2026. This reports a tested configuration, not arbitrary cloud accounts.
 
 Browser checks use Playwright with installed Chrome and mocked private/provider routes. They exercise actual rendering, focus, downloads, reload, themes, sources, image placeholders, and mobile bounds without paid calls. Unit checks cover validation, provider parameters, parsing, private sessions, cancellation, and local-tool boundaries.
+
+Account checks cover sign-in, zero-credit and locked-model controls, server rejection of unsigned model calls, access refresh, draft preservation, sign-out, and account-specific storage ownership. The dashboard's separate tests cover atomic credit deduction, missing balances, verification, model permissions, output bounds, durable ledger synchronization, and conflicting profile/marketplace writes.
 
 Prompt enhancement checks cover text-only provider requests, prompt bounds, truncated responses, editable results, Undo, failures, cancellation, mobile layout, and session/origin rejection. A live GPT-6.1 Sol enhancement also preserved the requested “Alter” lettering and minimal product-photo constraints; this is one functionality sample, not a quality benchmark.
 
@@ -15,6 +17,14 @@ npm test
 ```
 
 Restart after a build. Replacing `.next` during browser tests can cause stale-asset failures.
+
+## Dashboard and APIM integration: November 26, 2026
+
+The deployed dashboard endpoint rejects unsigned accounts with 401. Live Alter checks returned 402 for zero credits, 403 for an unowned model, and 403 for an unverified account, without changing their balances. A real sign-in through Alter used the existing dashboard account and a local session cookie.
+
+GPT-4.1 Mini chat and GPT Image 2 generation succeeded through the dashboard/APIM path: two existing Cosmos activity rows totaled 1.5 credits, included chat token usage, and left no pending ledger events. A separate Gemini 3.1 Flash Image request succeeded through the same gateway and recorded 2 credits with no pending event. Another Gemini request returned no image; provider outcomes remain variable and the existing per-attempt charging rule still applies. Cross-account access to a generated original returned 404. Only synthetic accounts were used; their accounts, ledger entries and temporary images were removed.
+
+The dashboard integration also passed 14 auth/storage tests in its Linux deployment build. Alter's production build, TypeScript, all 35 automated tests, and regenerated desktop/mobile screenshots passed after the account layout change. These checks do not retest every model deployment or benchmark image quality.
 
 ## Live integration scripts
 

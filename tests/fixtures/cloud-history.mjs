@@ -1,4 +1,7 @@
 export async function mockHistory(page) {
+  const { models } = await import("../../lib/foundry.mjs");
+  const { models: images } = await import("../../lib/image-generation.mjs");
+  await page.route("**/api/account", route => route.fulfill({ json: { user: { id: "a".repeat(64), name: "Alter demo", credits: 100, verified: true, role: "admin" }, models: [...models, ...images].map(model => ({ id: model.id, cost: 1, allowed: true })) } }));
   const chats = new Map();
   const state = { chats, failSave: false, failDelete: false };
   await page.route("**/api/history", async route => {

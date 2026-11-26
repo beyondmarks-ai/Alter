@@ -30,7 +30,7 @@ test("web search modes reach the API and citations survive reload", async () => 
       await page.locator(".message.assistant").nth(["auto", "on", "off"].indexOf(mode)).waitFor();
       assert.equal(requests.at(-1), mode);
     }
-    await page.waitForFunction(() => JSON.parse(localStorage.getItem("rea-chat-history-v1") || "[]").some(chat => chat.messages.length === 6));
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem("rea-chat-history-v1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa") || "[]").some(chat => chat.messages.length === 6));
     for (let attempt = 0; attempt < 100 && ![...cloud.chats.values()].some(chat => chat.messages.length === 6); attempt++) await page.waitForTimeout(50);
     assert.ok([...cloud.chats.values()].some(chat => chat.messages.length === 6), "Complete chat was saved before reload");
     await page.reload();

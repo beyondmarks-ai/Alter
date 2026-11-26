@@ -1,3 +1,4 @@
+import { dashboardRequest } from "@/lib/dashboard-account.mjs";
 import { FoundryError } from "@/lib/foundry.mjs";
 import { HistoryError, session } from "@/lib/chat-history.mjs";
 import { generateImage, models, validateImageRequest } from "@/lib/image-generation.mjs";
@@ -14,13 +15,13 @@ function identity(request: Request): string {
 function failure(error: unknown) {
   return Response.json({ error: error instanceof FoundryError || error instanceof HistoryError ? error.message : "Couldn't generate or save the image. Please try again." }, { status: error instanceof FoundryError || error instanceof HistoryError ? error.status : 503, headers: { "Cache-Control": "no-store" } });
 }
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   try {
     const owner = identity(request);
     return Response.json({ models: models.map(({ id, label }: { id: string; label: string }) => ({ id, label })), images: await listGeneratedImages(owner, new URL(request.url).searchParams.get("temporary") === "true") }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) { return failure(error); }
 }
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   let owner: string | undefined;
   let admitted = false;
   try {
@@ -54,7 +55,7 @@ export async function POST(request: Request) {
   } catch (error) { return failure(error); }
   finally { if (admitted && owner) pending.delete(owner); }
 }
-export async function DELETE(request: Request) {
+async function handleDELETE(request: Request) {
   try {
     const owner = identity(request);
     const query = new URL(request.url).searchParams;
@@ -62,3 +63,7 @@ export async function DELETE(request: Request) {
     return Response.json({ deleted: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) { return failure(error); }
 }
+
+export async function GET(request: Request) { return dashboardRequest(request, () => handleGET(request)); }
+export async function POST(request: Request) { return dashboardRequest(request, () => handlePOST(request)); }
+export async function DELETE(request: Request) { return dashboardRequest(request, () => handleDELETE(request)); }

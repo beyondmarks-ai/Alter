@@ -338,6 +338,21 @@ summary::-webkit-details-marker { display: none; }
 }
 
 .image-composer-controls { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.account-screen { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+.account-card { width: min(420px, 100%); padding: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 24px; }
+.account-card h1 { font-size: 26px; margin: 0 0 16px; }
+.account-card p { line-height: 1.6; }
+.account-card form { display: grid; gap: 10px; margin: 24px 0; }
+.account-card input { min-height: 44px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--background); color: var(--text); font: inherit; }
+.account-card button, .account-status button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; color: var(--text); background: var(--surface); cursor: pointer; }
+.account-card a, .account-status a { color: var(--text); }
+.account-card > button { margin-top: 12px; display: block; }
+.account-workspace { --account-height: 64px; }
+.account-workspace .chat-workspace { padding-top: var(--account-height); }
+.account-workspace .dashboard { height: calc(100dvh - var(--account-height)); }
+.account-status { position: fixed; left: 100px; right: 20px; top: 8px; display: flex; align-items: center; gap: 12px; font-size: 12px; z-index: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 4px 10px; }
+.account-status a { display: flex; align-items: center; min-height: 44px; }
+@media(max-width: 700px) { .account-workspace { --account-height: 100px; } .account-status { top: 8px; right: 8px; left: 80px; gap: 6px; padding: 4px 6px; flex-wrap: wrap; } .account-status span { width: 100%; } .account-status button { font-size: 12px; padding: 6px; } }
 .prompt-enhancer { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .enhance-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
 .enhance-button:hover:not(:disabled) { background: var(--surface-hover); }

@@ -51,7 +51,7 @@ test("REA menu inspects links, recovers errors and retains evidence for follow-u
     await page.getByRole("textbox").press("Enter");
     await page.getByText("The notes API uses the route handler in app/api/notes/route.ts.", { exact: true }).waitFor();
     const id = [...cloud.chats.keys()][0];
-    await page.waitForFunction(() => JSON.parse(localStorage.getItem("rea-chat-history-v1") || "[]").some(chat => chat.messages.length === 4 && chat.pending === false));
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem("rea-chat-history-v1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa") || "[]").some(chat => chat.messages.length === 4 && chat.pending === false));
     await page.getByRole("button", { name: "Start new chat", exact: true }).click();
     await page.getByRole("button", { name: "Chat history", exact: true }).click();
     await page.locator(".history-chat").first().click();

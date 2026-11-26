@@ -18,7 +18,8 @@ Choose a model, explore an idea, inspect its sources, and create an image from t
 | **Chat with your models** | Configured Azure deployments, supported thinking levels, multi-turn replies, and cancellation. |
 | **Search with sources** | Auto, Always, or Off; publisher citations, previews, and distinct cited/consulted source lists. |
 | **Generate images in chat** | Choose an image model and press Enter. A large working orb reserves the image layout until the result arrives. |
-| **Keep private history** | Session-scoped Azure Blob storage, topic titles, restore after reload, temporary chats, and a local recovery copy. |
+| **Dashboard accounts and credits** | Shared sign-in, purchased model access, current credit balances, and server-enforced permissions. |
+| **Keep private history** | Account-scoped Azure Blob storage, topic titles, restore after reload, temporary chats, and a local recovery copy. |
 | **Bring your files** | Images, PDF, Word, Excel, PowerPoint, text, and source files with authenticated original downloads. |
 | **Make answers visual** | Markdown, code, tables, and Mermaid diagrams with zoom, expanded views, and SVG download. |
 | **Inspect a site or repository** | REA gathers bounded public source evidence for model analysis and follow-up questions. |
@@ -53,7 +54,7 @@ Screenshots use seeded demo conversations, not private chats. The mug is a real,
 
 ## Run locally
 
-You need **Node.js 24+**, npm, your own Azure chat deployments, and a private Azure Blob container. The Google CLI image integration and interactive Codex handover currently target **Windows**. Chrome is needed for browser tests and screenshot capture.
+You need **Node.js 24+**, npm, a compatible Beyond Marks dashboard account service, and a private Azure Blob container. The Google CLI image integration and interactive Codex handover currently target **Windows**. Chrome is needed for browser tests and screenshot capture.
 
 ```powershell
 git clone https://github.com/beyondmarks-ai/Alter.git
@@ -62,7 +63,7 @@ npm ci
 Copy-Item .env.example .env.local
 ```
 
-Configure your own deployment names/endpoints in [lib/models.json](lib/models.json), image providers in [lib/image-models.json](lib/image-models.json), and server credentials in `.env.local`. The committed model files contain the original workspace's deployment metadata; they do not grant access to those resources.
+Set your private history storage in `.env.local`. Alter uses `https://dashboard.beyondmarks.ai` for sign-in, model permissions, credits, and the APIM proxy; set the server-only `DASHBOARD_API_ORIGIN` for another compatible account service. Provider credentials are needed only for trusted administrator smoke-test scripts. See [dashboard integration](docs/DASHBOARD-INTEGRATION.md) for the request path and account rules.
 
 Follow [the configuration guide](docs/CONFIGURATION.md) for the schemas, storage, Google authentication, and optional tools. Keep `.env.local` out of Git.
 
@@ -92,13 +93,15 @@ Both commands bind to `127.0.0.1`. Pushing the repository does not deploy a publ
 ```mermaid
 flowchart LR
   UI[React workspace] --> API[Next.js server routes]
-  API --> Chat[Azure chat and search]
-  API --> Images[Azure and Vertex AI images]
+  API --> Accounts[Dashboard accounts and credit ledger]
+  Accounts --> APIM[Azure API Management]
+  APIM --> Chat[Azure chat and search]
+  APIM --> Images[Azure and Vertex AI images]
   API --> Storage[Private Azure Blob storage]
   API --> Local[Optional REA and Codex tools]
 ```
 
-Provider keys stay on the server. Signed session cookies scope history and original files; temporary files use expiring memory. Read [the architecture notes](docs/ARCHITECTURE.md) and [the search study](SEARCH-RESEARCH.md).
+The dashboard checks verification, model ownership, and credits before forwarding requests through APIM. Provider keys stay in the gateway. Server-verified account IDs scope history and original files; temporary files use expiring memory. Read [the architecture notes](docs/ARCHITECTURE.md) and [the search study](SEARCH-RESEARCH.md).
 
 ## Check your changes
 
@@ -110,18 +113,18 @@ $env:TEST_URL = 'http://localhost:3001'
 npm test
 ```
 
-The suite covers **32 automated tests** across provider parameters, validation, private sessions, history, uploads, diagrams, citations, image UI, prompt enhancement, themes, and optional-tool boundaries. GitHub Actions runs build, type checking, and these tests without cloud credentials or paid calls.
+The suite covers **35 automated tests** across provider parameters, validation, private sessions, history, uploads, diagrams, citations, image UI, prompt enhancement, themes, and optional-tool boundaries. GitHub Actions runs build, type checking, and these tests without cloud credentials or paid calls.
 
 Separate `test:api`, `test:images`, `test:history`, and other `test:*` scripts exercise real integrations, require credentials, and can incur charges. See [verification notes](docs/VERIFICATION.md).
 
 ## Current limits
 
-- No account sign-in or cross-device identity. Clearing the signed session cookie loses access to that session's saved content.
+- Model access requires a verified Beyond Marks dashboard account, an unlocked model, and enough credits. Existing anonymous history is retained but is not automatically merged into an account.
 - Chat, search, titles, images, and storage use your cloud billing. Stopping an already-started request can still incur charges.
 - Image generation accepts one text prompt up to 4,000 characters and returns one square image up to 10 MB. Editing and reference-image generation are not implemented. Attach a downloaded image for visual follow-up in text chat.
 - Temporary content expires after 30 minutes or a server restart and is not saved to Azure history.
 - Answers can be wrong. Citations and static REA evidence do not prove every linked page was fully read or verified.
-- Codex handover opens a local terminal with full access; enable only on a trusted local installation.
+- Codex handover is restricted to administrators on trusted local installations. The external CLI has its own billing.
 
 Before public server deployment, add real authentication, bounded usage, and lifecycle cleanup for interrupted uploads. [Configuration notes](docs/CONFIGURATION.md) explain the boundaries.
 

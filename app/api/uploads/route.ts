@@ -1,3 +1,4 @@
+import { dashboardRequest } from "@/lib/dashboard-account.mjs";
 import { FoundryError } from "@/lib/foundry.mjs";
 import { HistoryError, listHistory, session } from "@/lib/chat-history.mjs";
 import { getUpload, maxFileSize, prepareUpload, removeUpload, storeUpload } from "@/lib/uploads.mjs";
@@ -11,7 +12,7 @@ function identity(request: Request) {
 function failure(error: unknown) {
   return Response.json({ error: error instanceof FoundryError || error instanceof HistoryError ? error.message : "Couldn't access the upload. Please try again." }, { status: error instanceof FoundryError || error instanceof HistoryError ? error.status : 503, headers: { "Cache-Control": "no-store" } });
 }
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const owner = identity(request);
     const length = Number(request.headers.get("content-length"));
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
     return Response.json({ file: await storeUpload(owner, upload, bytes, form.get("temporary") === "true") }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) { return failure(error); }
 }
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   try {
     const owner = identity(request);
     const file = await getUpload(owner, new URL(request.url).searchParams.get("id"), true);
@@ -48,7 +49,7 @@ export async function GET(request: Request) {
     } });
   } catch (error) { return failure(error); }
 }
-export async function DELETE(request: Request) {
+async function handleDELETE(request: Request) {
   try {
     const owner = identity(request);
     const id = new URL(request.url).searchParams.get("id");
@@ -61,3 +62,7 @@ export async function DELETE(request: Request) {
     return Response.json({ deleted: true });
   } catch (error) { return failure(error); }
 }
+
+export async function POST(request: Request) { return dashboardRequest(request, () => handlePOST(request)); }
+export async function GET(request: Request) { return dashboardRequest(request, () => handleGET(request)); }
+export async function DELETE(request: Request) { return dashboardRequest(request, () => handleDELETE(request)); }

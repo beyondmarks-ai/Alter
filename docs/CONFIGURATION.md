@@ -4,6 +4,8 @@ Use resources you own. The committed model metadata and historical Python helper
 
 ## Storage and session identity
 
+Sign-in, model entitlements, and credits come from the existing Beyond Marks dashboard. `DASHBOARD_API_ORIGIN` defaults to `https://dashboard.beyondmarks.ai`; only HTTPS or an HTTP localhost development service is accepted. Every user-facing model call passes through that dashboard and its dedicated APIM routes. Do not copy the dashboard signing secret or APIM subscription key into Alter. See [the dashboard contract](DASHBOARD-INTEGRATION.md).
+
 Copy `.env.example` to `.env.local`, then set `AZURE_CHAT_STORAGE` to your storage connection string, `AZURE_CHAT_CONTAINER` to an existing private container (default `alter-chats`), and `CHAT_SESSION_SECRET` to a stable random secret of at least 32 characters. Disable public container access. Never prefix credentials with `NEXT_PUBLIC_`.
 
 Generate a secret locally with:
@@ -12,7 +14,7 @@ Generate a secret locally with:
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Store the result only in your environment file or server secret store. Changing the secret invalidates existing session cookies and access to their content.
+Store the result only in your environment file or server secret store. Private storage ownership is derived from the dashboard account and this secret. Changing the secret changes those storage prefixes; keep it stable to retain access to saved content.
 
 ## Chat allowlist
 

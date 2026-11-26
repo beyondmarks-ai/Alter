@@ -1,10 +1,11 @@
+import { dashboardRequest } from "@/lib/dashboard-account.mjs";
 import { answerInstructions, reaInstructions, FoundryError, generateReply, validateChat } from "@/lib/foundry.mjs";
 import { HistoryError, session } from "@/lib/chat-history.mjs";
 import { attachmentMessages } from "@/lib/uploads.mjs";
 
 export const runtime = "nodejs";
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin) return Response.json({ error: "Cross-origin chat requests aren't allowed." }, { status: 403 });
   try {
@@ -23,3 +24,5 @@ export async function POST(request: Request) {
     return Response.json({ error: "Couldn't complete the model request. Please try again." }, { status: 502 });
   }
 }
+
+export async function POST(request: Request) { return dashboardRequest(request, () => handlePOST(request)); }

@@ -1,3 +1,4 @@
+import { dashboardRequest } from "@/lib/dashboard-account.mjs";
 import { collectEvidence } from "@/lib/rea.mjs";
 import { FoundryError } from "@/lib/foundry.mjs";
 import { HistoryError, session } from "@/lib/chat-history.mjs";
@@ -5,7 +6,7 @@ import { prepareUpload, storeUpload } from "@/lib/uploads.mjs";
 
 export const runtime = "nodejs";
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   let admitted = false;
   try {
     const origin = request.headers.get("origin");
@@ -42,3 +43,5 @@ export async function POST(request: Request) {
     if (admitted) (globalThis as typeof globalThis & { alterReaBusy?: boolean }).alterReaBusy = false;
   }
 }
+
+export async function POST(request: Request) { return dashboardRequest(request, () => handlePOST(request)); }

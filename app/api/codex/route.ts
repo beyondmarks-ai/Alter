@@ -1,10 +1,11 @@
+import { dashboardAdmin, dashboardContext, dashboardRequest } from "@/lib/dashboard-account.mjs";
 import { handoverChat } from "@/lib/codex-handover.mjs";
 import { HistoryError, session } from "@/lib/chat-history.mjs";
 import { FoundryError } from "@/lib/foundry.mjs";
 
 export const runtime = "nodejs";
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const url = new URL(request.url);
     const origin = request.headers.get("origin");
@@ -28,4 +29,11 @@ export async function POST(request: Request) {
   } catch (error) {
     return Response.json({ error: error instanceof HistoryError || error instanceof FoundryError ? error.message : "Couldn't open Codex. The chat remains available; check the local launcher and try again." }, { status: error instanceof HistoryError || error instanceof FoundryError ? error.status : 503, headers: { "Cache-Control": "no-store" } });
   }
+}
+
+export async function POST(request: Request) {
+  return dashboardRequest(request, async () => {
+    if (!["localhost", "127.0.0.1"].includes(new URL(request.url).hostname) || !await dashboardAdmin(request, dashboardContext().user.id)) return Response.json({ error: "Codex handover is available only to an administrator on a trusted local installation." }, { status: 403 });
+    return handlePOST(request);
+  });
 }

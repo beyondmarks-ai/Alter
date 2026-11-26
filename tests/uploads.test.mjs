@@ -71,7 +71,7 @@ test("file uploads support image previews, attachment-only send, error recovery 
     fail = false;
     await page.getByRole("button", { name: "Send message", exact: true }).click();
     await page.getByText("The document's project is Amber Orchard, budget 47. The image says 73.", { exact: true }).waitFor();
-    await page.waitForFunction(() => JSON.parse(localStorage.getItem("rea-chat-history-v1"))[0].pending === false);
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem("rea-chat-history-v1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))[0].pending === false);
     await page.reload();
     await page.getByRole("link", { name: /project.docx/ }).waitFor();
     assert.equal(await page.locator(".message-upload, .message-image").count(), 2);

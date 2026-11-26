@@ -75,7 +75,7 @@ test("image composer sends Enter and Send into chat, restores images/models, han
     await prompt.fill("A blue vase");
     await page.getByRole("button", { name: "Send message", exact: true }).click();
     await page.waitForFunction(() => document.querySelectorAll(".image-response").length === 2);
-    await page.waitForFunction(() => JSON.parse(localStorage.getItem("rea-chat-history-v1"))[0]?.pending === false);
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem("rea-chat-history-v1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))[0]?.pending === false);
     assert.equal([...history.chats.values()][0].imageModel, "gemini-3.1-flash-image");
     await page.reload();
     await image.waitFor();

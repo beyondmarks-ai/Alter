@@ -9,7 +9,7 @@ test("history restores, switches, deletes, excludes temporary chats and cancels 
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   const message = page.getByRole("textbox", { name: "Message ChatGPT" });
-  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("rea-chat-history-v1") || "[]"));
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("rea-chat-history-v1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa") || "[]"));
   const send = async text => {
     await message.fill(text);
     await message.press("Enter");
@@ -62,7 +62,7 @@ test("history restores, switches, deletes, excludes temporary chats and cancels 
     assert.equal(await page.locator(".history-row").count(), 1);
     await page.getByRole("button", { name: "Delete chat: First conversation", exact: true }).click();
     await page.getByText("Your conversations will appear here.").waitFor();
-    await page.waitForFunction(() => JSON.parse(localStorage.getItem("rea-chat-history-v1") || "[]").length === 0);
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem("rea-chat-history-v1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa") || "[]").length === 0);
     assert.equal((await saved()).length, 0);
     await page.setViewportSize({ width: 375, height: 812 });
     await page.screenshot({ path: "evidence/history-mobile.png" });
@@ -71,10 +71,10 @@ test("history restores, switches, deletes, excludes temporary chats and cancels 
     await page.keyboard.press("Escape");
     await page.locator(".history-panel").waitFor({ state: "detached" });
     assert.equal(await page.locator(".history-panel").count(), 0);
-    await page.evaluate(() => localStorage.setItem("rea-chat-history-v1", '{"broken":true}'));
+    await page.evaluate(() => localStorage.setItem("rea-chat-history-v1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", '{"broken":true}'));
     await page.reload();
     await page.getByText("Couldn't load chat history in this browser.").waitFor();
-    assert.equal(await page.evaluate(() => localStorage.getItem("rea-chat-history-v1")), '{"broken":true}');
+    assert.equal(await page.evaluate(() => localStorage.getItem("rea-chat-history-v1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")), '{"broken":true}');
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });
@@ -87,7 +87,7 @@ test("local history migrates to Azure, AI titles appear, and save/delete failure
     const cloud = await mockHistory(page);
     await page.addInitScript(({ id }) => {
       if (!sessionStorage.getItem("seeded")) {
-        localStorage.setItem("rea-chat-history-v1", JSON.stringify([{ id, model: "gpt-6.2-astra", effort: "max", updated: Date.now(), messages: [{ role: "user", content: "Can you please help me plan a trip to Japan with a food itinerary?" }, { role: "assistant", content: "Explore Tokyo and Kyoto food markets." }] }]));
+        localStorage.setItem("rea-chat-history-v1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", JSON.stringify([{ id, model: "gpt-6.2-astra", effort: "max", updated: Date.now(), messages: [{ role: "user", content: "Can you please help me plan a trip to Japan with a food itinerary?" }, { role: "assistant", content: "Explore Tokyo and Kyoto food markets." }] }]));
         sessionStorage.setItem("seeded", "true");
       }
     }, { id });
@@ -95,7 +95,7 @@ test("local history migrates to Azure, AI titles appear, and save/delete failure
     await page.goto(process.env.TEST_URL || "http://localhost:3000");
     await page.getByText("Japan Food Itinerary", { exact: true }).waitFor();
     assert.equal(cloud.chats.size, 1);
-    await page.evaluate(() => localStorage.removeItem("rea-chat-history-v1"));
+    await page.evaluate(() => localStorage.removeItem("rea-chat-history-v1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
     await page.reload();
     await page.getByText("Japan Food Itinerary", { exact: true }).waitFor();
     await page.getByText("Explore Tokyo and Kyoto food markets.", { exact: true }).waitFor();
@@ -103,12 +103,12 @@ test("local history migrates to Azure, AI titles appear, and save/delete failure
     await page.getByRole("textbox", { name: "Message ChatGPT" }).fill("Include Osaka");
     await page.getByRole("textbox", { name: "Message ChatGPT" }).press("Enter");
     await page.getByText("Azure storage unavailable. Local copy preserved.", { exact: true }).waitFor();
-    await page.waitForFunction(() => JSON.parse(localStorage.getItem("rea-chat-history-v1"))[0].messages.at(-1).content === "New reply");
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem("rea-chat-history-v1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))[0].messages.at(-1).content === "New reply");
     assert.equal(cloud.chats.get(id).messages.length, 2);
     cloud.failSave = false;
     await page.reload();
     await page.getByText("New reply", { exact: true }).waitFor();
-    await page.waitForFunction(() => JSON.parse(localStorage.getItem("rea-chat-history-v1"))[0].pending === false);
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem("rea-chat-history-v1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))[0].pending === false);
     assert.equal(cloud.chats.get(id).messages.length, 4);
     cloud.failDelete = true;
     await page.getByRole("button", { name: "Chat history", exact: true }).click();

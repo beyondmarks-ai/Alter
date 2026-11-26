@@ -5,6 +5,8 @@ Alter separates browser interaction, provider requests, and private persistence 
 | Location | Responsibility |
 | --- | --- |
 | `app/page.tsx` | Public model display metadata. |
+| `components/account-gate.tsx` + `app/api/account` | Shared dashboard sign-in, credits, permission refresh, and local admin controls. |
+| `lib/dashboard-account.mjs` | Server-verified account context and model transport through the dashboard/APIM proxy. |
 | `components/chat-dashboard.tsx` | Composer, conversation, model/thinking selection, history, uploads, image mode, REA, and Codex controls. |
 | `components/assistant-message.tsx` | Markdown, sanitized Mermaid, citations, previews, and source panels. |
 | `components/theme-toggle.tsx` | Accessible theme control and browser preference; initial theme is applied in `app/layout.tsx`. |
@@ -19,9 +21,9 @@ Alter separates browser interaction, provider requests, and private persistence 
 
 ## Flow and trust boundaries
 
-The composer creates a user message and cancellable request. Server routes validate size, roles, model/parameter support, origins, and session ownership. Provider keys resolve from server variables. Replies become Markdown/citations or image messages, then regular history persists privately. A square orb placeholder reserves image layout during generation.
+The composer creates a user message and cancellable request. Server routes validate size, roles, model/parameter support, origins, and session ownership. The dashboard rechecks the signed account, verification, model ownership, and current balance, then atomically deducts credits and queues a ledger event before APIM calls the provider. Cosmos activity records the outcome; failed ledger synchronization keeps the event in the account outbox. Website requests carry no provider keys. Replies become Markdown/citations or image messages, then regular history persists privately. A square orb placeholder reserves image layout during generation.
 
-Do not trust browser model IDs, claimed file metadata, URLs, or ownership. Storage prefixes derive from signed cookies, and ETags protect cross-tab changes. Provider responses are bounded; arbitrary provider image URLs are not fetched. Raw Markdown HTML is disabled and Mermaid output is sanitized.
+Do not trust browser model IDs, claimed file metadata, URLs, or ownership. Storage prefixes derive from server-verified dashboard account IDs, and ETags protect cross-tab changes. Provider responses are bounded; arbitrary provider image URLs are not fetched. Raw Markdown HTML is disabled and Mermaid output is sanitized.
 
 External inspection permits checked public targets and bounded source/archives. Evidence does not become application instructions. Subprocesses use trusted paths, checked roots, minimal environments, and explicit platform limits.
 
